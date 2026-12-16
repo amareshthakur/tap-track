@@ -1,0 +1,29 @@
+# golangci-lint
+# golangci-lint configuration (format version 2)
+# Docs: https://golangci-lint.run/docs/configuration/file
+
+version: "2"
+
+linters:
+  # "standard" = errcheck,govet,ineffassign,staticcheck,unused
+  default: standard
+  enable:
+    - errorlint # error comparision that break with wrapped errors (== insted of errors.Is)
+    - gosec # security problems (missing timeouts,weak crypto,file permission)
+    - misspell # common English spelling mistakes in comments and strings
+    - revive # style: doc comments on exported names, naming rules
+    - unconvert # type conversion that do nothing
+  settings:
+    govet:
+      enable:
+        - shadow # a := that hides a variable from a outer scope
+    misspell:
+      locale: US
+formatters:
+  enable:
+    - gofmt
+    - goimports # import grouping: standard library, third-party, then our module
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/amareshthakur/tap-track/backend
