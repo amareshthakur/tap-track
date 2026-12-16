@@ -1,4 +1,3 @@
-# golangci-lint
 # golangci-lint configuration (format version 2)
 # Docs: https://golangci-lint.run/docs/configuration/file
 
@@ -8,15 +7,15 @@ linters:
   # "standard" = errcheck,govet,ineffassign,staticcheck,unused
   default: standard
   enable:
-    - errorlint # error comparision that break with wrapped errors (== insted of errors.Is)
+    - errorlint # error comparisons that break with wrapped errors (== instead of errors.Is)
     - gosec # security problems (missing timeouts,weak crypto,file permission)
     - misspell # common English spelling mistakes in comments and strings
     - revive # style: doc comments on exported names, naming rules
-    - unconvert # type conversion that do nothing
+    - unconvert # type conversions that do nothing
   settings:
     govet:
       enable:
-        - shadow # a := that hides a variable from a outer scope
+        - shadow # a := that hides a variable from an outer scope
     misspell:
       locale: US
 formatters:
