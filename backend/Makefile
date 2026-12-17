@@ -19,7 +19,7 @@ run:
 ## build: compile the API server into bin
 build:
 	go build -o $(BINARY) ./cmd/api
-## test: run all test with race detector
+## test: run all tests with the race detector
 test:
 	go test -race -count=1 ./...
 ## tidy: format all code and tidy go.mod and go.sum
@@ -28,7 +28,7 @@ tidy:
 	go mod tidy
 ## audit: run every quality check (run this before each commit)
 audit:
-	@echo '--> Checking formating'	
+	@echo '--> Checking formatting'	
 	@test -z "$$(gofmt	-l .)" || (echo 'These files need gofmt:'; gofmt -l .; exit 1)
 	@echo '--> Verifying dependencies'
 	go mod verify
