@@ -6,9 +6,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// One Error Shape
-// errorBody is the JSON shape of every error the API sends
+/* One Error Shape */
 
+// errorBody is the JSON shape of every error the API sends
 /*
 {
    "error":{
@@ -17,11 +17,9 @@ import (
    }
 }
 */
-
 // Code is for programs (the ESP32 firmware, the frontend).
 // It never changes, so programs can safely check it.
 // Message is for people. Its wording may change at any time.
-
 type errorBody struct {
 	Error errorDetail `json:"error"`
 }
@@ -40,10 +38,6 @@ const msgInternal = "the server encountered a problem and could not process your
 // handler chain, so no later middleware or handler writes a second
 // response.
 // Use it only for 4xx and 5xx statuses.
-
-// errorResponse sends an error as JSON and stops here,
-// so nothing else can send a second response.
-// Use it only for errors (4xx and 5xx).
 func errorResponse(c *gin.Context, status int, code, message string) {
 	c.AbortWithStatusJSON(status, errorBody{
 		Error: errorDetail{Code: code, Message: message},
