@@ -11,11 +11,11 @@ import (
 // main.go only sees http.Handler, so it does not need to know about Gin.
 func (a *API) Routes() (http.Handler, error) {
 	router := gin.New()
-	// router.Use(gin.Recovery())
 	router.Use(a.recoverPanic())
 
 	// No proxy sits in front of us yet, so trust none.
-	// Then c.ClientIP() then returns the real TCP peer address of the caller, and a fake X-Forwarded-For header cannot change it.
+	// Then c.ClientIP() returns the real TCP peer address of the
+	// caller, and a fake X-Forwarded-For header cannot change it.
 	if err := router.SetTrustedProxies(nil); err != nil {
 		return nil, fmt.Errorf("set trusted proxies: %w", err)
 	}
