@@ -1,1 +1,1 @@
- DROP TABLE programs;
+DROP TABLE programs;

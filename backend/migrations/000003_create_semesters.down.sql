@@ -1,1 +1,1 @@
- DROP TABLE semesters;
+DROP TABLE semesters;
