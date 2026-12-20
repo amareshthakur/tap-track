@@ -2,20 +2,27 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/amareshthakur/tap-track/backend/internal/api"
 	"github.com/amareshthakur/tap-track/backend/internal/config"
+	"github.com/amareshthakur/tap-track/backend/internal/database"
 )
 
 // version is the API version, reported in the startup log and the healthcheck.
 const version = "0.1.0"
+
+// dbConnectTimeout is how long startup waits for the database to answer.
+const dbConnectTimeout = 5 * time.Second
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
@@ -33,6 +40,15 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
+
+	pool, err := openDB(cfg.DB)
+	if err != nil {
+		return fmt.Errorf("connect to database: %w", err)
+	}
+	defer pool.Close()
+
+	// Log the pool size, never the DSN: it contains the password.
+	logger.Info("database connected", "max_conns", cfg.DB.MaxConns)
 
 	if cfg.Env != "development" {
 		gin.SetMode(gin.ReleaseMode)
@@ -70,4 +86,14 @@ func run(logger *slog.Logger) error {
 		return nil
 	}
 	return fmt.Errorf("listen on %s: %w", srv.Addr, err)
+}
+
+// openDB opens the pool and gives up after dbConnectTimeout.
+// It is a separate function so that defer cancel runs as soon as
+// the connection check is done, not when the server stops.
+func openDB(cfg config.DBConfig) (*pgxpool.Pool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), dbConnectTimeout)
+	defer cancel()
+
+	return database.Open(ctx, cfg)
 }

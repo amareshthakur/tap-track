@@ -16,6 +16,15 @@ type Config struct {
 	ReadTimeout       time.Duration
 	WriteTimeout      time.Duration
 	IdleTimeout       time.Duration
+	DB                DBConfig
+}
+
+// DBConfig holds the database settings.
+// Never log DSN: it contains the database password.
+type DBConfig struct {
+	DSN             string
+	MaxConns        int32
+	MaxConnIdleTime time.Duration
 }
 
 // LookupFunc reports the value of an environment variable and whether it is set.
@@ -51,6 +60,22 @@ func Load(lookup LookupFunc) (Config, error) {
 	errs = append(errs, err)
 
 	cfg.IdleTimeout, err = envDuration(lookup, "HTTP_IDLE_TIMEOUT", 60*time.Second)
+	errs = append(errs, err)
+
+	cfg.DB.DSN, err = envRequired(lookup, "DB_DSN")
+	errs = append(errs, err)
+
+	maxConns, err := envInt(lookup, "DB_MAX_CONNS", 10)
+	errs = append(errs, err)
+	if err == nil {
+		if maxConns < 1 || maxConns > 100 {
+			errs = append(errs, fmt.Errorf("DB_MAX_CONNS: must be between 1 and 100, got %d", maxConns))
+		} else {
+			cfg.DB.MaxConns = int32(maxConns)
+		}
+	}
+
+	cfg.DB.MaxConnIdleTime, err = envDuration(lookup, "DB_MAX_CONN_IDLE_TIME", 15*time.Minute)
 	errs = append(errs, err)
 
 	if err := errors.Join(errs...); err != nil {
@@ -101,4 +126,15 @@ func envOneOf(lookup LookupFunc, key, def string, allowed []string) (string, err
 		}
 	}
 	return "", fmt.Errorf("%s: must be one of %v, got %q", key, allowed, raw)
+}
+
+// envRequired returns the value of key. Unset or empty is an error.
+// The error never contains the value, because a required setting
+// like DB_DSN can hold a password.
+func envRequired(lookup LookupFunc, key string) (string, error) {
+	raw, ok := lookup(key)
+	if !ok || raw == "" {
+		return "", fmt.Errorf("%s: must be set", key)
+	}
+	return raw, nil
 }
