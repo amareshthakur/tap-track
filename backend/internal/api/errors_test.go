@@ -21,7 +21,7 @@ func newTestAPI(t *testing.T, logs io.Writer) *API {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	logger := slog.New(slog.NewJSONHandler(logs, nil))
-	return New(config.Config{Env: "development"}, logger, "test")
+	return New(config.Config{Env: "development"}, logger, nil, "test")
 }
 
 // serve sends one request to h and returns the recorded response.

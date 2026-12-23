@@ -26,6 +26,11 @@ func (a *API) Routes() (http.Handler, error) {
 	router.NoMethod(a.methodNotAllowed)
 	v1 := router.Group("/v1")
 	v1.GET("/healthcheck", a.healthcheck)
+	v1.POST("/departments", a.createDepartment)
+	v1.GET("/departments", a.listDepartments)
+	v1.GET("/departments/:id", a.showDepartment)
+	v1.PATCH("/departments/:id", a.updateDepartment)
+	v1.DELETE("/departments/:id", a.deleteDepartment)
 
 	return router.Handler(), nil
 }

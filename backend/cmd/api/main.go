@@ -16,6 +16,7 @@ import (
 	"github.com/amareshthakur/tap-track/backend/internal/api"
 	"github.com/amareshthakur/tap-track/backend/internal/config"
 	"github.com/amareshthakur/tap-track/backend/internal/database"
+	"github.com/amareshthakur/tap-track/backend/internal/store"
 )
 
 // version is the API version, reported in the startup log and the healthcheck.
@@ -54,7 +55,7 @@ func run(logger *slog.Logger) error {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
-	app := api.New(cfg, logger, version)
+	app := api.New(cfg, logger, store.New(pool), version)
 
 	handler, err := app.Routes()
 	if err != nil {

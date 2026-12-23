@@ -30,7 +30,7 @@ func newTestHandler(t *testing.T) http.Handler {
 	cfg := config.Config{Env: "testing"}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	h, err := api.New(cfg, logger, "1.2.3").Routes()
+	h, err := api.New(cfg, logger, nil, "1.2.3").Routes()
 	if err != nil {
 		t.Fatalf("Routes() returned error: %v", err)
 	}
